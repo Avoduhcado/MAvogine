@@ -23,16 +23,21 @@ public class EasingUtils {
 	}
 	
 	/**
-	 * Start slow then move quickly
-	 * @param time The current time between the start and end of the change.
-	 * @param begin The beginning value to be interpolated from.
-	 * @param change The total change from beginning value to expected end value.
-	 * @param duration The total time to get from the beginning value to expected end value.
-	 * @return a value interpolated between {@code begin} and {@code begin + change} after {@code time} over {@code duration} with an ease-in formula.
+	 * Quadratic easing function starting out slowly before speeding up.
+	 * @param t
+	 * @return The eased transformation.
 	 */
-	public static float easeInQuad(float time, float begin, float change, float duration) {
-		time /= duration;
-		return change * time * time + begin;
+	public static float easeInQuad(float t) {
+		return t * t;
+	}
+	
+	/**
+	 * Quadratic easing function starting out quickly before slowing down.
+	 * @param t
+	 * @return The eased transformation.
+	 */
+	public static float easeOutQuad(float t) {
+		return 1f - (1f - t) * (1f - t);
 	}
 	
 	/**
@@ -43,24 +48,25 @@ public class EasingUtils {
 	 * @param duration The total time to get from the beginning value to expected end value.
 	 * @return a value interpolated between {@code begin} and {@code begin + change} after {@code time} over {@code duration} with an ease-out formula.
 	 */
-	public static float easeOutQuad(float time, float begin, float change, float duration) {
+	public static float easeOutQuadScalar(float time, float begin, float change, float duration) {
 		time /= duration;
 		return -change * time * (time - 2) + begin;
 	}
 	
 	/**
-	 * Start slow, speed up, end slow.
-	 * @param time The current time between the start and end of the change.
-	 * @param begin The beginning value to be interpolated from.
-	 * @param change The total change from beginning value to expected end value.
-	 * @param duration The total time to get from the beginning value to expected end value.
-	 * @return a value interpolated between {@code begin} and {@code begin + change} after {@code time} over {@code duration} with an ease-in-out formula.
+	 * Ease the value t using an in-out quadratic formula.
+	 * </p>
+	 * Starts out slow, and ends slow.
+	 * @param t 
+	 * @return The eased transformation.
 	 */
-	public static float easeInOutQuad(float time, float begin, float change, float duration) {
-		time /= duration;
-		if ((time / 2) < 1) {
-			return change / 2 * time * time + begin;
+	public static float easeInOutQuad(float t) {
+		if (t < 0.5f) {
+			return 2f * t * t;
+		} else {
+			float f = -2f * t + 2f;
+			return 1f - (f * f) / 2f;
 		}
-		return -change / 2 * ((--time) * (time - 2) - 1) + begin;
 	}
+	
 }

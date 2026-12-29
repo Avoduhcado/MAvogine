@@ -203,12 +203,12 @@ public record VBO(int id, int target) {
 	
 	private static long getBufferSizeInBytes(Buffer buffer) {
 		return switch (buffer) {
-			case ByteBuffer b -> b.limit();
-			case DoubleBuffer d -> d.limit() * Double.BYTES;
-			case FloatBuffer f -> f.limit() * Float.BYTES;
-			case IntBuffer i -> i.limit() * Integer.BYTES;
-			case LongBuffer l -> l.limit() * Long.BYTES;
-			case ShortBuffer s -> s.limit() * Short.BYTES;
+			case ByteBuffer b -> b.capacity();
+			case DoubleBuffer d -> d.capacity() * Double.BYTES;
+			case FloatBuffer f -> f.capacity() * Float.BYTES;
+			case IntBuffer i -> i.capacity() * Integer.BYTES;
+			case LongBuffer l -> l.capacity() * Long.BYTES;
+			case ShortBuffer s -> s.capacity() * Short.BYTES;
 			case null, default -> 0;
 		};
 	}

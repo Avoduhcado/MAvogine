@@ -3,11 +3,10 @@ package com.avogine.game.ui.nuklear.audio;
 import static org.lwjgl.nuklear.Nuklear.*;
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import org.lwjgl.nuklear.*;
-
-import com.avogine.audio.Audio;
 
 /**
  *
@@ -17,8 +16,8 @@ public class AudioConfigUI {
 	private static final String SYSTEM_DEFAULT = "System Default";
 	private static final String OPENAL_PREFIX = "OpenAL Soft on ";
 	
-	// TODO Remove this reference, use functions instead
-	private final Audio audio;
+	private final Consumer<Float> changeVolume;
+	private final Consumer<String> changeDevice;
 
 	private final int[] volume = new int[1];
 	private int deviceSelection;
@@ -28,14 +27,15 @@ public class AudioConfigUI {
 	private NkVec2 comboBounds;
 	
 	/**
-	 * @param audio 
-	 * 
+	 * @param listenerVolume 
+	 * @param audioDevices 
+	 * @param currentDevice 
+	 * @param changeVolume 
+	 * @param changeDevice 
 	 */
-	public AudioConfigUI(Audio audio) {
-		this.audio = audio;
-		
-		setUIVolume(audio.getListenerVolume());
-		deviceList = audio.enumerateAudioDevices();
+	public AudioConfigUI(float listenerVolume, List<String> audioDevices, String currentDevice, Consumer<Float> changeVolume, Consumer<String> changeDevice) {
+		setUIVolume(listenerVolume);
+		deviceList = audioDevices;
 		
 		deviceListString = SYSTEM_DEFAULT + "\0" + deviceList.stream()
 			.map(s -> {
@@ -45,9 +45,12 @@ public class AudioConfigUI {
 				return s;
 			})
 			.collect(Collectors.joining("\0"));
-		deviceSelection = deviceList.indexOf(audio.getDeviceSpecifier()) + 1;
+		deviceSelection = deviceList.indexOf(currentDevice) + 1;
 		
 		comboBounds = NkVec2.malloc().set(400, 400);
+		
+		this.changeVolume = changeVolume;
+		this.changeDevice = changeDevice;
 	}
 
 	/**
@@ -59,26 +62,18 @@ public class AudioConfigUI {
 		float previousVolume = volume[0];
 		nk_property_int(context, "Master:", 0, volume, 100, 1, 0.5f);
 		if (previousVolume != volume[0]) {
-			changeVolume();
+			changeVolume.accept(getALVolume());
 		}
 		
 		nk_label(context, "Playback Device:", NK_TEXT_LEFT);
 		int currentSelection = deviceSelection;
 		deviceSelection = nk_combo_string(context, deviceListString, deviceSelection, deviceList.size() + 1, 25, comboBounds);
 		if (currentSelection != deviceSelection) {
-			changeDevice();
-		}
-	}
-	
-	private void changeVolume() {
-		audio.setListenerVolume(getALVolume());
-	}
-	
-	private void changeDevice() {
-		if (deviceSelection == 0) {
-			audio.changeDevice(null);
-		} else {
-			audio.changeDevice(deviceList.get(deviceSelection - 1));
+			if (deviceSelection == 0) {
+				changeDevice.accept(null);
+			} else {
+				changeDevice.accept(deviceList.get(deviceSelection - 1));
+			}
 		}
 	}
 	

@@ -45,8 +45,8 @@ public class RenderSystem extends EntitySystem implements Renderable, Cleanupabl
 	private void renderScene(ECSScene scene) {
 		basicShader.bind();
 		
-		basicShader.projection.loadMatrix(scene.getProjectionMatrix());
-		basicShader.view.loadMatrix(scene.getViewMatrix());
+		basicShader.projection.loadMatrix(scene.getProjection().matrix());
+		basicShader.view.loadMatrix(scene.getCamera().viewMatrix());
 		
 		var modelCache = scene.getEntityManager().getAddon(ModelCache.class)
 				.orElseGet(ModelCache.registerModelCache(scene.getEntityManager()));
