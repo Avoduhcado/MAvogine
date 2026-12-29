@@ -10,10 +10,10 @@ public abstract class ECSScene extends Scene {
 	protected final EntityManager entityManager;
 	
 	protected ECSScene() {
-		this(new Projection(640, 480), new Camera());
+		this(new PerspectiveProjection((float) 640 / 480), new Camera());
 	}
 	
-	protected ECSScene(Projection projection, Camera view) {
+	protected ECSScene(PerspectiveProjection projection, Camera view) {
 		super(projection, view);
 		entityManager = new EntityManager();
 	}

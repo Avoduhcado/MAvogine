@@ -55,8 +55,7 @@ public class FreeCamController {
 	 * Apply a lookAt transformation to the camera with the current position and orientation.
 	 */
 	public void updateViewMatrix() {
-		camera.getView().setLookAt(position, orientation.transformPositiveZ(target).add(position), orientation.transformPositiveY(up));
-		camera.invert();
+		camera.viewMatrix().setLookAt(position, orientation.transformPositiveZ(target).add(position), orientation.transformPositiveY(up));
 	}
 	
 	/**

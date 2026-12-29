@@ -81,13 +81,9 @@ public class FirstPersonCameraController {
 	
 	/**
 	 * Set the view matrix to a "look at" transformation based on the current position, forward direction, and up vector.
-	 * </p>
-	 * This will additionally call {@link Camera#invert()}.
 	 */
 	public void updateViewMatrix() {
-		camera.getView().setLookAt(position, position.add(forward, target), up);
-		
-		camera.invert();
+		camera.viewMatrix().setLookAt(position, position.add(forward, target), up);
 	}
 
 	/**

@@ -1,7 +1,5 @@
 package com.avogine.game.scene;
 
-import org.joml.Matrix4f;
-
 import com.avogine.io.Window;
 
 /**
@@ -16,7 +14,7 @@ public abstract class Scene {
 	 * 
 	 */
 	protected Scene(int width, int height) {
-		this(new Projection(width, height), new Camera());
+		this(new PerspectiveProjection((float) width / height), new Camera());
 	}
 	
 	protected Scene(Projection projection, Camera camera) {
@@ -48,24 +46,10 @@ public abstract class Scene {
 	}
 	
 	/**
-	 * @return the projection matrix
-	 */
-	public Matrix4f getProjectionMatrix() {
-		return projection.getProjectionMatrix();
-	}
-	
-	/**
 	 * @return the camera
 	 */
 	public Camera getCamera() {
 		return camera;
-	}
-	
-	/**
-	 * @return the view matrix
-	 */
-	public Matrix4f getViewMatrix() {
-		return camera.getView();
 	}
 	
 }
