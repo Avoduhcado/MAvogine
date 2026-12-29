@@ -5,7 +5,6 @@ import java.nio.FloatBuffer;
 import org.lwjgl.system.MemoryUtil;
 
 /**
- * TODO Constructors for no tangent/bitangent (Maybe optional color parameter?)
  * @param normals
  * @param tangents
  * @param bitangents
@@ -24,7 +23,7 @@ public record VertexData(FloatBuffer normals, FloatBuffer tangents, FloatBuffer 
 	 * @return all vertex data interleaved into a single {@link FloatBuffer}.
 	 */
 	public FloatBuffer interleave() {
-		int vertexCount = normals.limit();
+		int vertexCount = normals.capacity();
 		FloatBuffer interleavedVertices = MemoryUtil.memAllocFloat(vertexSize() * vertexCount);
 		
 		for (int i = 0; i < vertexCount / 3; i++) {

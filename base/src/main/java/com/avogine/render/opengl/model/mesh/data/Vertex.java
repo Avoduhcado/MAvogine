@@ -8,8 +8,9 @@ import static org.lwjgl.opengl.GL33C.glVertexAttribDivisor;
 import java.nio.*;
 import java.util.Set;
 
+import com.avogine.render.opengl.model.mesh.data.Vertex.VertexAttrib.IPointer;
+
 /**
- * TODO Add size parameter to allow for specifying a null buffer but allocate a given size
  * @param data the {@link Buffer} containing this vertex's data.
  * @param attribs an array of {@link VertexAttrib} to enable for this vertex.
  */
