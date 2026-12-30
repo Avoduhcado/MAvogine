@@ -20,6 +20,14 @@ public class SoundBuffer {
 	private final int bufferID;
 	
 	private ShortBuffer pcm;
+
+	/**
+	 * Instantiate a {@link SoundBuffer} wrapping an existing buffer identifier.
+	 * @param bufferID The OpenAL buffer handle.
+	 */
+	protected SoundBuffer(int bufferID) {
+		this.bufferID = bufferID;
+	}
 	
 	/**
 	 * @param filePath 
