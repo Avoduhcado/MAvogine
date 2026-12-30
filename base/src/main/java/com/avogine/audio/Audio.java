@@ -12,6 +12,7 @@ import org.lwjgl.openal.*;
 import org.lwjgl.system.MemoryUtil;
 
 import com.avogine.audio.data.*;
+import com.avogine.audio.util.*;
 import com.avogine.logging.AvoLog;
 
 /**
@@ -21,7 +22,8 @@ import com.avogine.logging.AvoLog;
  */
 public class Audio {
 
-	// TODO#52 Create a real BufferCache and a SourceCache that allocates at least 32 or ALC_MONO_SOURCES sources to pull from possibly with the option to allocate "high priority" sources or BGM sources
+	private final BufferCache bufferCache;
+	private final SourceCache sourceCache;
 
 	private long device;
 	private long context;
@@ -39,7 +41,18 @@ public class Audio {
 	 * Instantiate a new Audio system and initialize configuration properties from disk.
 	 */
 	public Audio() {
+		this(0, 0);
+	}
+
+	/**
+	 * Instantiate a new Audio system with reserved {@link SourceCache} quotas for high-priority and BGM sources.
+	 * @param reservedHighPrioritySources Number of sources reserved exclusively for {@link SourcePriority#HIGH}.
+	 * @param reservedBgmSources Number of sources reserved exclusively for {@link SourcePriority#BGM}.
+	 */
+	public Audio(int reservedHighPrioritySources, int reservedBgmSources) {
 		preferences = new AudioPreferences();
+		bufferCache = new BufferCache();
+		sourceCache = new SourceCache(reservedHighPrioritySources, reservedBgmSources);
 		
 		softEventCallbacks = new ArrayList<>();
 	}
@@ -77,6 +90,7 @@ public class Audio {
 		alcMakeContextCurrent(context);
 		
 		caps = AL.createCapabilities(deviceCaps, MemoryUtil::memCallocPointer);
+		sourceCache.init(device);
 
 		setListenerVolume(preferences.listenerGain);
 		
@@ -104,6 +118,9 @@ public class Audio {
 			defaultDeviceReopenTimer.cancel();
 		}
 		
+		sourceCache.cleanup();
+		bufferCache.cleanup();
+		
 		softEventCallbacks.forEach(SOFTEventProc::free);
 		
 		alcMakeContextCurrent(MemoryUtil.NULL);
@@ -114,6 +131,20 @@ public class Audio {
 		alcCloseDevice(device);
 	}
 	
+	/**
+	 * @return the {@link BufferCache} managed by this audio system.
+	 */
+	public BufferCache getBufferCache() {
+		return bufferCache;
+	}
+
+	/**
+	 * @return the {@link SourceCache} managed by this audio system.
+	 */
+	public SourceCache getSourceCache() {
+		return sourceCache;
+	}
+
 	/**
 	 * @param model
 	 */

@@ -11,6 +11,22 @@ import org.lwjgl.openal.AL11;
 public class SoundSource {
 
 	private final int sourceId;
+	private Runnable poolReleaseCallback;
+
+	/**
+	 * Instantiate a non-looping, non-relative {@link SoundSource}.
+	 */
+	public SoundSource() {
+		this(false, false);
+	}
+
+	/**
+	 * Instantiate a {@link SoundSource} wrapping an existing source identifier.
+	 * @param sourceId The OpenAL source handle.
+	 */
+	protected SoundSource(int sourceId) {
+		this.sourceId = sourceId;
+	}
 
 	/**
 	 * 
@@ -21,8 +37,8 @@ public class SoundSource {
 	 */
 	public SoundSource(boolean loop, boolean relative) {
 		this.sourceId = alGenSources();
-		alSourcei(sourceId, AL_LOOPING, loop ? AL_TRUE : AL_FALSE);
-		alSourcei(sourceId, AL_SOURCE_RELATIVE, relative ? AL_TRUE : AL_FALSE);
+		setLooping(loop);
+		setRelative(relative);
 	}
 
 	public void play() {
@@ -37,14 +53,65 @@ public class SoundSource {
 		alSourceStop(sourceId);
 	}
 
+	public void rewind() {
+		alSourceRewind(sourceId);
+	}
+
+	/**
+	 * Stop playback, detach any bound buffer, rewind state to {@code AL_INITIAL},
+	 * and restore default OpenAL parameters for safe reuse in a pool.
+	 */
+	public void reset() {
+		stop();
+		alSourcei(sourceId, AL_BUFFER, 0);
+		rewind();
+		setLooping(false);
+		setRelative(false);
+		setGain(1.0f);
+		setPitch(1.0f);
+		alSource3f(sourceId, AL_POSITION, 0.0f, 0.0f, 0.0f);
+		alSource3f(sourceId, AL_VELOCITY, 0.0f, 0.0f, 0.0f);
+	}
+
+	/**
+	 * Release this source. When managed by {@link com.avogine.audio.util.SourceCache},
+	 * this returns the source to the cache instead of deleting the underlying OpenAL handle.
+	 */
 	public void cleanup() {
+		if (poolReleaseCallback != null) {
+			poolReleaseCallback.run();
+			return;
+		}
+		destroy();
+	}
+
+	/**
+	 * Stop playback and delete the underlying OpenAL source handle.
+	 */
+	protected void destroy() {
 		stop();
 		alDeleteSources(sourceId);
+	}
+
+	/**
+	 * Register or clear a callback invoked when {@link #cleanup()} is called on a pooled source.
+	 * @param poolReleaseCallback Callback to return this source to its owning cache, or {@code null} when unpooled.
+	 */
+	public void setPoolReleaseCallback(Runnable poolReleaseCallback) {
+		this.poolReleaseCallback = poolReleaseCallback;
 	}
 
 	public void setBuffer(int bufferId) {
 		stop();
 		alSourcei(sourceId, AL_BUFFER, bufferId);
+	}
+
+	public void setLooping(boolean loop) {
+		alSourcei(sourceId, AL_LOOPING, loop ? AL_TRUE : AL_FALSE);
+	}
+
+	public void setRelative(boolean relative) {
+		alSourcei(sourceId, AL_SOURCE_RELATIVE, relative ? AL_TRUE : AL_FALSE);
 	}
 
 	public void setPosition(Vector3f position) {
@@ -57,6 +124,17 @@ public class SoundSource {
 
 	public void setGain(float gain) {
 		alSourcef(sourceId, AL_GAIN, gain);
+	}
+
+	public void setPitch(float pitch) {
+		alSourcef(sourceId, AL_PITCH, pitch);
+	}
+
+	/**
+	 * @return the OpenAL source identifier.
+	 */
+	public int getSourceId() {
+		return sourceId;
 	}
 	
 	public boolean isInitial() {
